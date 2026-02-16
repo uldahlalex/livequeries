@@ -1,6 +1,7 @@
 using livequeriesdemo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using StateleSSE.AspNetCore;
 using StateleSSE.AspNetCore.EfRealtime;
 
@@ -9,19 +10,21 @@ public class MyControllerclass(AppDb db,
     ISseBackplane backplane) : RealtimeControllerBase(backplane)
 {
     [HttpGet(nameof(MyEndpoint))]
-    public async Task MyEndpoint(string connectionId)
+    public async Task<RealtimeListenResponse<List<MyEntity>>> MyEndpoint(string connectionId)
     {
-        await backplane.Groups.AddToGroupAsync(connectionId, "room1");
-        realtimeManager.Subscribe<AppDb>(connectionId, "room1",
+        var group = "room1";
+        await backplane.Groups.AddToGroupAsync(connectionId, group);
+        realtimeManager.Subscribe<AppDb>(connectionId, group,
             snapshot =>
             {
-                return snapshot.HasChanges<MyEntity>();
+                return snapshot.HasAdded<MyEntity>();
             },
             async context =>
             {
-                return context.Entities.ToList();
+                return await context.Entities.ToListAsync();
             }
             );
+        return new RealtimeListenResponse<List<MyEntity>>(group, db.Entities.ToList());
     }
     
     [HttpPost(nameof(Insert))]
@@ -34,5 +37,24 @@ public class MyControllerclass(AppDb db,
             MyProperty = "hello world"
         });
         db.SaveChanges();
-    } 
+    }
+
+    [HttpPut(nameof(Update))]
+    public async Task Update([FromBody]MyEntity dto)
+    {
+        //validatoin
+        var entity = db.Entities.FirstOrDefault(d => d.Id == dto.Id);
+        // custom logic
+        db.Entry(entity).CurrentValues.SetValues(dto);
+        db.SaveChanges();
+    }
+
+    [HttpDelete(nameof(Delete))]
+    public async Task Delete([FromBody]MyEntity dto)
+    {
+        var entity = db.Entities.FirstOrDefault(d => d.Id == dto.Id);
+        db.Entities.Remove(entity);
+        db.SaveChanges();
+    }
+    
 }

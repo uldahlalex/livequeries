@@ -1,0 +1,40 @@
+{
+  "hash": "8e052e14",
+  "configHash": "402f6ed6",
+  "lockfileHash": "e5b33060",
+  "browserHash": "2894963d",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "22f519ce",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "15d4c8c6",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "1d2811af",
+      "needsInterop": true
+    },
+    "statele-sse": {
+      "src": "../../node_modules/statele-sse/dist/index.js",
+      "file": "statele-sse.js",
+      "fileHash": "c501b855",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-PWS3YOEW": {
+      "file": "chunk-PWS3YOEW.js"
+    },
+    "chunk-BUSYA2B4": {
+      "file": "chunk-BUSYA2B4.js"
+    }
+  }
+}
