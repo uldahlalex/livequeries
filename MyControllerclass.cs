@@ -9,7 +9,7 @@ public class MyControllerclass(AppDb db,
     ISseBackplane backplane) : RealtimeControllerBase(backplane)
 {
     [HttpGet(nameof(MyEndpoint))]
-    public async Task MyEndpoint(string connectionId)
+    public async Task<RealtimeListenResponse<List<MyEntity>>> MyEndpoint(string connectionId)
     {
         await backplane.Groups.AddToGroupAsync(connectionId, "room1");
         realtimeManager.Subscribe<AppDb>(connectionId, "room1",
@@ -22,6 +22,7 @@ public class MyControllerclass(AppDb db,
                 return context.Entities.ToList();
             }
             );
+        return new RealtimeListenResponse<List<MyEntity>>("room1", db.Entities.ToList());
     }
     
     [HttpPost(nameof(Insert))]
@@ -34,5 +35,20 @@ public class MyControllerclass(AppDb db,
             MyProperty = "hello world"
         });
         db.SaveChanges();
-    } 
+    }
+
+    [HttpPut(nameof(Update))]
+    public async Task Update([FromBody] MyEntity dto)
+    {
+        var entity = db.Entities.FirstOrDefault(m => m.Id == dto.Id);
+        db.Entry(entity).CurrentValues.SetValues(dto);
+        db.SaveChanges();
+    }
+    [HttpPut(nameof(Delete))]
+    public async Task Delete([FromBody] MyEntity dto)
+    {
+        var entity = db.Entities.FirstOrDefault(m => m.Id == dto.Id);
+        db.Remove(entity);
+        db.SaveChanges();
+    }
 }
